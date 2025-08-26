@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ajirinow-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ajirinow-frontend
+  template:
+    metadata:
+      labels:
+        app: ajirinow-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: victormdevops/ajirinow-frontend:latest # <-- change image name
+          ports:
+            - containerPort: 80
+          env:
+            - name: REACT_APP_API_URL
+              value: "/api" # frontend will call backend via Ingress
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ajirinow-frontend
+spec:
+  type: NodePort
+  selector:
+    app: ajirinow-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080 # Exposes on localhost:30080
+

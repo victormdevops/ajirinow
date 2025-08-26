@@ -1,22 +1,24 @@
-FROM python:3.11-slim
-
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+# Step 1: Base Python image
+FROM python:3.11-slim AS base
 
 WORKDIR /app
 
-# Install OS-level deps
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    libpq-dev \
+# Install only essential system dependencies (curl for debugging, optional)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python deps
+# Step 2: Install dependencies in a clean layer
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy app files
+# Step 3: Copy project files (excluding via .dockerignore)
 COPY . .
 
-CMD ["gunicorn", "backend.wsgi:application", "--bind", "0.0.0.0:8000"]
+# Step 4: Collect static files
+RUN python manage.py collectstatic --noinput
+
+# Step 5: Expose and run with Gunicorn
+EXPOSE 8000
+CMD ["gunicorn", "ajirinow.wsgi:application", "--bind", "0.0.0.0:8000"]
 

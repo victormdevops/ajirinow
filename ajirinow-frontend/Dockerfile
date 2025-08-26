@@ -1,22 +1,31 @@
-# ---- Build Stage ----
-FROM node:18-alpine AS builder
-
+# ---- build stage ----
+FROM node:20-alpine AS builder
 WORKDIR /app
+
+# install deps
+COPY package*.json ./
+RUN npm ci
+
+
+# copy source code
 COPY . .
 
-RUN npm install && npm run build
+# build the frontend
+RUN npm run build
 
-# ---- Production Stage ----
+# ---- runtime stage ----
 FROM nginx:alpine
 
-# Copy build output to Nginx public folder
+# copy built files into nginx html dir
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Replace default nginx config
+# replace default nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -qO- http://localhost || exit 1
+
 

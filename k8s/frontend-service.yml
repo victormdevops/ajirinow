@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ajirinow-frontend
+spec:
+  selector:
+    app: ajirinow-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+  type: NodePort # 👈 makes frontend reachable externally
+

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+
+# Virtual env
+env/
+venv/
+.venv/
+
+# Django stuff
+staticfiles/
+media/
+*.log
+
+# OS / IDE files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Misc
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.gif
+
